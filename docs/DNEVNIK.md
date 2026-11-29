@@ -80,11 +80,102 @@ gasa od objave?: dodajAdministratora je samo upisala jednu adresu u postojeći u
 - Što bi se dogodilo s ugovorom da sad ugasim npx hardhat node?: Lokalni lanac živi samo u memoriji tog procesa, pa bi se ugovor izgubio i nakon novog pokretanja čvora trebalo bi ga ponovno objaviti.
 
 
-## T5 - 
-cilj Termina: 
-Najkorisniji prompt(kopiran u cijelosti):
-Što je AI napravio dobro:
-Što je AI napravio drugačije nego što sam očekivao:
-Što sam dodao u Agents.md:
-Provjera:
-Commit:
+## T5 - Pregled koda i sigurnos
+
+U pregledu sam označio da promjena administratora ne šalje događaj, što AI nije naveo, a AI je naveo zastoj administratorske zastavice vlasnika i nedostatak koda za skupljanje ETH-a, što ja nisam izdvojio kao nalaz.
+
+# rezultat testa prije popravka
+npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+No contracts to compile
+
+Running Solidity tests
+
+
+Running Mocha tests
+
+
+  LabCoin
+    √ K1: vlasnik izdaje 100 LBC korisniku
+    √ K3: obican korisnik ne smije izdati
+    √ K4: izdavanje nule je odbijeno
+    √ K5: izdavanje iznad 100 LBC je odbijeno
+    √ K8: izdavanje na nultu adresu je odbijeno
+    √ K14: dodani administrator smije izdati
+    √ K15: korisnik ne smije dodati administratora
+    √ K16: administrator ne moze biti nulta adresa
+    √ K19: korisnik ne smije ukloniti administratora
+    √ K20: uklanjanje adrese koja nije administrator je odbijeno
+    √ K22: vlasnik prenosi vlasnistvo
+    √ K23: korisnik ne smije prenijeti vlasnistvo
+    √ K24: vlasnistvo se ne moze prenijeti na nultu adresu
+    K2
+      √ K2: administrator izdaje 1 LBC sebi
+    K6
+      √ K6: izdavanje do granice od 10000 LBC prolazi
+    K7
+      √ K7: izdavanje preko 10000 LBC je odbijeno
+    K9
+      √ K9: korisnik salje 4 LBC drugom korisniku
+    K10
+      √ K10: prijenos veci od salda je odbijen
+    K11
+      √ K11: prijenos na nultu adresu je odbijen
+    K12
+      √ K12: transferFrom ne mice tokene
+    K13
+      √ K13: spaljivanje nije dopusteno
+    K17
+      √ K17: ista adresa ne moze biti administrator dvaput
+    K18
+      √ K18: uklonjeni administrator vise ne smije izdati
+    K21
+      √ K21: administrator ne moze ukloniti vlasnika
+
+  Sigurnost
+    1) S1: napadac se ne moze sam postaviti za administratora
+    2) S2: napadac ne moze sebi dodijeliti bodove
+
+
+  24 passing (1s)
+  2 failing
+
+  1) Sigurnost
+       S1: napadac se ne moze sam postaviti za administratora:
+     TypeError: token.connect(...).postaviAdministratora is not a function
+      at Context.<anonymous> (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/test/Sigurnost.test.js:13:31)
+      at callFn (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:360:23)
+      at Test.run (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:348:7)
+      at Runner.runTest (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:809:10)
+      at file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:949:12
+      at next (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:724:14)
+      at file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:734:7
+      at next (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:595:14)
+      at cbHookRun (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:682:7)
+      at done (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:304:7)
+
+  2) Sigurnost
+       S2: napadac ne moze sebi dodijeliti bodove:
+     TypeError: token.connect(...).dodijeliBodove is not a function
+      at Context.<anonymous> (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/test/Sigurnost.test.js:19:37)
+      at callFn (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:360:23)
+      at Test.run (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:348:7)
+      at Runner.runTest (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:809:10)
+      at file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:949:12
+      at next (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:724:14)
+      at file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:734:7
+      at next (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:595:14)
+      at cbHookRun (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runner.js:682:7)
+      at done (file:///C:/Users/Mrky/Documents/FaksFiles/Blockchain_nastava/node_modules/mocha/lib/runnable.js:304:7)
+
+
+
+
+24 passing (24 mocha)
+2 failing (2 mocha)
+
+Test run failed
+WARNING: hre.network.connect() is deprecated and will be removed in a future version. Use hre.network.create() or hre.network.getOrCreate() instead.
+
+
+# rezultat tajne.js
+Slot 3 je naziv LabCoin: bajtovi 4c6162436f696e su ASCII za „LabCoin“, a zadnji bajt 0e (14) je dvostruka duljina tog teksta. Slot 4 je oznaka LBC (4c4243, duljina 06). Slot 5 je adresa vlasnika 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
