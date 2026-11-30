@@ -179,3 +179,6 @@ WARNING: hre.network.connect() is deprecated and will be removed in a future ver
 
 # rezultat tajne.js
 Slot 3 je naziv LabCoin: bajtovi 4c6162436f696e su ASCII za „LabCoin“, a zadnji bajt 0e (14) je dvostruka duljina tog teksta. Slot 4 je oznaka LBC (4c4243, duljina 06). Slot 5 je adresa vlasnika 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
+
+
+## T6 - 
