@@ -181,4 +181,24 @@ WARNING: hre.network.connect() is deprecated and will be removed in a future ver
 Slot 3 je naziv LabCoin: bajtovi 4c6162436f696e su ASCII za „LabCoin“, a zadnji bajt 0e (14) je dvostruka duljina tog teksta. Slot 4 je oznaka LBC (4c4243, duljina 06). Slot 5 je adresa vlasnika 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
 
 
-## T6 - 
+## T6 - Objava na Sepoliji
+
+Transakcija objave: https://sepolia.etherscan.io/tx/0x9630d4611192b707542e591eecf9c406e77db1dc1766a6f8cccb789f3310169a
+
+| Polje na Etherscanu | Moja vrijednost |
+| --- | --- |
+| Status | Uspjela (Success) |
+| Block | 12242534. Broj potvrda raste sa svakim novim blokom. |
+| From | 0xdcF5076728a1d8515C0b27A87FEba088D346f61C |
+| To | Contract Creation, novi ugovor 0x707877FbE5642D8552B0259bcfDDEF8bd2A11E04. Objava nema primatelja. |
+| Value | 0 ETH |
+| Gas Used | 16636055 |
+| Gas Price | 10 wei, odnosno 0.00000001 Gwei |
+| Transaction Fee | 0.00000000016636055 ETH (16636055 × 10 wei) |
+
+- Usporedba Gas Used s Vježbom 4: lokalna objava tada je potrošila 2164881 plina. Isti današnji bytecode na lokalnom Hardhat čvoru troši 2378119. Razlika prema Vježbi 4 je mala jer je ugovor u međuvremenu dobio još par funkcija. Na Sepoliji ista objava troši 16636055. Brojevi nisu gotovo isti. Sepolia od 6. 10. 2026. ima hardfork Glamsterdam i EIP-8037: spremanje novog bytecodea više ne košta 200 plina po bajtu, nego 1530, uz dodatni trošak za novi račun. Lokalni čvor još računa po starom rasporedu. Cijena plina i dalje je posebna stvar: ovdje je bila 10 wei, pa je naknada sitna iako je Gas Used velik.
+
+- Transakcija dodjele 0xc8adbcf8b1596df43634fe22fd920ab067cf56eded9c780df8f7f605473a8747 na kartici Logs ima jedan događaj: Transfer od nulte adrese 0x0000000000000000000000000000000000000000 prema 0xdcF5076728a1d8515C0b27A87FEba088D346f61C, iznos 10000000 najmanjih jedinica, što je 10 LBC. To je ERC-20 zapis da su tokeni stvoreni. Drugog događaja s razlogom dodjele nema. LabCoin u izdajLabCoin ne šalje vlastiti događaj, a tekst "Prva dodjela" u tu funkciju uopće ne ulazi.
+
+- Greška ili prijedlog AI-ja koji sam odbio: ---
+
