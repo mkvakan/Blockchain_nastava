@@ -15,6 +15,11 @@ onMounted(() => {
   wallet.refresh()
   novcanik.pripremi()
 })
+
+async function odjavi() {
+  const gotovo = await novcanik.odjavi()
+  if (gotovo) wallet.disconnect()
+}
 </script>
 
 <template>
@@ -38,9 +43,15 @@ onMounted(() => {
         </button>
       </nav>
       <div class="wallet">
-        <button class="connect" type="button" @click="novcanik.spoji">
-          {{ novcanik.kratkaAdresa || 'Spoji MetaMask' }}
-        </button>
+        <div class="wallet-actions">
+          <button v-if="!novcanik.adresa" class="connect" type="button" @click="novcanik.spoji">
+            Spoji MetaMask
+          </button>
+          <template v-else>
+            <span class="connect">{{ novcanik.kratkaAdresa }}</span>
+            <button class="disconnect" type="button" @click="odjavi">Odjavi</button>
+          </template>
+        </div>
         <p v-if="novcanik.greska" class="wallet-note" role="status">{{ novcanik.greska }}</p>
       </div>
     </header>

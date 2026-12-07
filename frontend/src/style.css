@@ -78,6 +78,24 @@ button {
   gap: 0.35rem;
 }
 
+.wallet-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.disconnect {
+  border: 1px solid #d9d0c3;
+  background: transparent;
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+}
+
+.disconnect:hover {
+  background: var(--ink-soft);
+}
+
 .connect {
   border: 0;
   background: var(--copper);

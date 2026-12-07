@@ -103,6 +103,10 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     }
     slusaj();
     try {
+      await window.ethereum.request({
+        method: "wallet_requestPermissions",
+        params: [{ eth_accounts: {} }],
+      });
       const racuni = await window.ethereum.request({ method: "eth_requestAccounts" });
       adresa.value = racuni?.[0] ?? "";
       await osvjezi();
@@ -110,6 +114,34 @@ export const useNovcanikStore = defineStore("novcanik", () => {
       if (err?.code === 4001) greska.value = "Odbio si zahtjev u MetaMasku.";
       else greska.value = "Spajanje novčanika nije uspjelo.";
     }
+  }
+
+  async function odjavi() {
+    if (!window.ethereum) {
+      adresa.value = "";
+      chainId.value = null;
+      ocistiPodatke();
+      return true;
+    }
+    try {
+      await window.ethereum.request({
+        method: "wallet_revokePermissions",
+        params: [{ eth_accounts: {} }],
+      });
+    } catch (err) {
+      if (err?.code === 4001) {
+        greska.value = "Odjava je odbijena u MetaMasku.";
+        return false;
+      }
+      greska.value = "MetaMask nije pustio odjavu. U novčaniku odspoji ovu stranicu, pa se spoji opet.";
+      return false;
+    }
+    adresa.value = "";
+    chainId.value = null;
+    ocistiPodatke();
+    greska.value = "";
+    zaboraviProvider();
+    return true;
   }
 
   function slusaj() {
@@ -149,6 +181,7 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     saldoTekst,
     uloga,
     spoji,
+    odjavi,
     osvjezi,
     pripremi,
   };

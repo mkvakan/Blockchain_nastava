@@ -206,6 +206,14 @@ export const useWalletStore = defineStore('wallet', () => {
     }
   }
 
+  function disconnect() {
+    address.value = ''
+    balanceWei.value = '0x0'
+    txHash.value = ''
+    sendError.value = ''
+    error.value = ''
+  }
+
   function listen() {
     const attach = () => {
       const ethereum = getEthereum()
@@ -250,6 +258,7 @@ export const useWalletStore = defineStore('wallet', () => {
     txHash,
     txUrl,
     connect,
+    disconnect,
     refresh,
     listen,
     switchToSepolia,
