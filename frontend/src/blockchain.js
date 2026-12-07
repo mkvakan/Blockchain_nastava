@@ -1,5 +1,7 @@
-import { BrowserProvider, Contract } from "ethers";
+import { BrowserProvider, Contract, JsonRpcProvider } from "ethers";
 import podaci from "./ugovori/LabCoin.json";
+
+const CITANJE_RPC = "/sepolia-rpc";
 
 let provider;
 
@@ -25,4 +27,12 @@ export function ugovorZaCitanje() {
   const trenutni = dohvatiProvider();
   if (!trenutni) return null;
   return new Contract(podaci.adresa, podaci.abi, trenutni);
+}
+
+export async function procitajDodjele() {
+  const citanje = new JsonRpcProvider(`${window.location.origin}${CITANJE_RPC}`, 11155111, {
+    staticNetwork: true,
+  });
+  const ugovor = new Contract(podaci.adresa, podaci.abi, citanje);
+  return ugovor.queryFilter(ugovor.filters.Transfer(), podaci.blokObjave, "latest");
 }

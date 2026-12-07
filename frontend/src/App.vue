@@ -66,7 +66,7 @@ async function odjavi() {
         </template>
 
         <h2>Povijest dodjela</h2>
-        <p v-if="novcanik.mrezaIspravna && novcanik.povijest.length === 0">
+        <p v-if="novcanik.mrezaIspravna && !novcanik.greska && novcanik.saldo !== null && novcanik.povijest.length === 0">
           Nema dodjela od bloka objave.
         </p>
         <table v-if="novcanik.povijest.length" class="history">

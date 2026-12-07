@@ -1,9 +1,9 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import {
-  blokObjave,
   dohvatiProvider,
   ocekivaniChainId,
+  procitajDodjele,
   ugovorZaCitanje,
   zaboraviProvider,
 } from "../blockchain";
@@ -70,11 +70,7 @@ export const useNovcanikStore = defineStore("novcanik", () => {
       saldo.value = await ugovor.balanceOf(adresa.value);
       jeAdmin.value = await ugovor.jeAdministrator(adresa.value);
       try {
-        const dogadjaji = await ugovor.queryFilter(
-          ugovor.filters.Transfer(),
-          blokObjave(),
-          "latest",
-        );
+        const dogadjaji = await procitajDodjele();
         povijest.value = dogadjaji
           .map((dogadjaj) => ({
             kljuc: `${dogadjaj.transactionHash}-${dogadjaj.index}`,
@@ -85,9 +81,12 @@ export const useNovcanikStore = defineStore("novcanik", () => {
             hash: dogadjaj.transactionHash,
           }))
           .sort((a, b) => b.blok - a.blok || b.kljuc.localeCompare(a.kljuc));
-      } catch {
+      } catch (err) {
         povijest.value = [];
-        greska.value = "Povijest dodjela nije pročitana.";
+        const detalj = String(err?.error?.message || err?.shortMessage || err?.message || "").slice(0, 140);
+        greska.value = detalj
+          ? `Povijest dodjela nije pročitana. ${detalj}`
+          : "Povijest dodjela nije pročitana.";
       }
     } catch {
       ocistiPodatke();
