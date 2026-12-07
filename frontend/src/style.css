@@ -217,6 +217,39 @@ input {
   color: var(--warn) !important;
 }
 
+.panel + .panel {
+  margin-top: 1.25rem;
+}
+
+.token > h2:first-child {
+  margin-top: 0;
+}
+
+.token a {
+  color: var(--copper-dark);
+  word-break: break-all;
+}
+
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 0.85rem;
+}
+
+.history th,
+.history td {
+  text-align: left;
+  padding: 0.45rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.history th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 @media (max-width: 720px) {
   .header {
     flex-wrap: wrap;

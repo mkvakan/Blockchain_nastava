@@ -202,3 +202,42 @@ Transakcija objave: https://sepolia.etherscan.io/tx/0x9630d4611192b707542e591eec
 
 - Greška ili prijedlog AI-ja koji sam odbio: ---
 
+## Vježba 7: sučelje, novčanik i čitanje
+
+Dio 1 nije rađen ispočetka. Vue projekt već postoji u `frontend/` (Pinia da, router i ostalo ne). `ethers` 6.17.0 je dodan. `node_modules` je u `.gitignore` i Git ga ne prati.
+
+Dio 2, skripta `scripts/izvezi-za-sucelje.js`. Nema `deployContract`. Na ovom računalu `npx hardhat run` ne stigne do skripte: Windows blokira `node_modules/@nomicfoundation/edr-win32-x64-msvc/edr.win32-x64-msvc.node` (Application Control), pa Hardhat javi da ne nalazi native binding. Iste provjere koje skripta radi (getCode, potvrda objave, chainId) odrađene su preko javnog Sepolia RPC-a:
+
+- Točni podaci: chainId 11155111, blok objave 12242534, adresa iz potvrde `0x707877FbE5642D8552B0259bcfDDEF8bd2A11E04`. To je isti blok kao na Etherscanu u zapisu T6.
+- Pogrešna adresa (zadnja znamenka 4 promijenjena u 5): `getCode` vraća `0x`.
+- Bez lokalnog Hardhat čvora taj treći slučaj ovdje nije pokrenut, jer se ni ugrađena mreža ne može podići dok je native modul blokiran.
+
+ABI iz kompajliranja LabCoina ima `balanceOf`, `jeAdministrator` i događaj `Transfer`. Događaja `BodoviDodijeljeni` nema. U ABI-ju nema privatnog ključa. JSON je u `frontend/src/ugovori/LabCoin.json`.
+
+Provjera koda sučelja:
+
+| Stavka | Zapis |
+| --- | --- |
+| `BrowserProvider` i `Contract` iz `ethers`, ne `Web3Provider` | vrijedi |
+| Provider je obična varijabla u `blockchain.js`, nije u ref ni u storeu | vrijedi |
+| Ugovor za čitanje dobiva provider, ne signer | vrijedi |
+| `osvjezi()` prvo usporedi chainId s 11155111, pa tek onda čita | vrijedi |
+| Adresa, chainId, blok objave i ABI dolaze iz JSON-a | vrijedi |
+| Store drži samo obične podatke (string, bigint, boolean, niz objekata) | vrijedi |
+| `App.vue` nema ethers i samo prikazuje store | vrijedi |
+
+`blockchain.js`:
+
+- `ocekivaniChainId` vraća chainId iz JSON-a.
+- `blokObjave` vraća broj bloka od kojeg se čitaju događaji.
+- `dohvatiProvider` pri prvom pozivu napravi `BrowserProvider` nad `window.ethereum` i drži ga u varijabli modula.
+- `zaboraviProvider` odbaci taj provider nakon promjene mreže.
+- `ugovorZaCitanje` vrati ugovor spojen na provider, bez potpisa.
+
+- Što je AI napisao krivo ili zastarjelo (npr. ethers v5, provider u storeu) i kako sam to našao: prva skica je stavila čitanje u `stores/token.js` i JSON s engleskim poljima `address` i `deploymentBlock`. To nije raspored iz vježbe. Popravljeno je na `blockchain.js`, `stores/novcanik.js` i `frontend/src/ugovori/LabCoin.json` s poljima `adresa`, `chainId`, `blokObjave` i `abi`. Ethers v5 nije korišten. `deployContract` u skripti za izvoz nije prihvaćen.
+- Pogrešna mreža: što sučelje pokaže: poruku `Pogrešna mreža. Očekuje se chainId 11155111.` Saldo se tada ne postavlja na nulu. Klik u MetaMasku ovdje nije odrađen jer u pregledniku alata nema MetaMaska; stranica bez novčanika pokazuje `MetaMask nije instaliran.`
+- Saldo u sučelju: za račun `0xdcF5076728a1d8515C0b27A87FEba088D346f61C` lanac vraća `10000000`, a `jeAdministrator` je true. Saldo na Blockscoutu: `10000000` (6 decimala, ukupna količina tokena, jedan imatelj).
+- Broj dodjela u tablici: `queryFilter` događaja `Transfer` od bloka 12242534 do zadnjeg vraća 1 redak. Na Etherscanu: jedna dodjela, događaj `Transfer` u transakciji `0xc8adbcf8b1596df43634fe22fd920ab067cf56eded9c780df8f7f605473a8747`. Razlog je prazan jer ugovor ne emitira vlastiti događaj dodjele.
+- Zašto čitanje salda ne otvara MetaMask: `balanceOf` je poziv za čitanje preko providera, bez signera i bez `eth_sendTransaction`, pa novčanik ne traži potpis.
+- Zašto čitanje ide od `blokObjave`, a ne od bloka 0: prije objave ugovora događaja nema, a javni čvorovi ograničavaju koliko blokova smije jedan `eth_getLogs`. Od bloka 12242534 do zadnjeg raspon je oko 46000 blokova i ovaj RPC ga je vratio.
+
