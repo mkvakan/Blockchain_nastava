@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useNovcanikStore } from './stores/novcanik'
 import { useUiStore } from './stores/ui'
 import { useWalletStore } from './stores/wallet'
@@ -9,6 +9,14 @@ import AboutView from './views/AboutView.vue'
 const ui = useUiStore()
 const wallet = useWalletStore()
 const novcanik = useNovcanikStore()
+const primatelj = ref('')
+const iznos = ref('')
+const razlog = ref('')
+const slanjeUTijeku = () => novcanik.status === 'potpis' || novcanik.status === 'cekanje'
+
+function posalji() {
+  novcanik.dodijeli(primatelj.value, iznos.value, razlog.value)
+}
 
 onMounted(() => {
   wallet.listen()
@@ -63,6 +71,55 @@ async function odjavi() {
           <p class="account">{{ novcanik.adresa }}</p>
           <p class="balance">Saldo: {{ novcanik.saldoTekst }}</p>
           <p>Uloga: {{ novcanik.uloga }}</p>
+          <form v-if="novcanik.jeAdmin" class="send-box" @submit.prevent="posalji">
+            <label>
+              Adresa primatelja
+              <input
+                v-model="primatelj"
+                name="primatelj"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="0x..."
+                :disabled="slanjeUTijeku()"
+              />
+            </label>
+            <label>
+              Iznos (cijeli LBC)
+              <input
+                v-model="iznos"
+                name="iznos"
+                inputmode="numeric"
+                placeholder="10"
+                :disabled="slanjeUTijeku()"
+              />
+            </label>
+            <label>
+              Razlog
+              <input
+                v-model="razlog"
+                name="razlog"
+                autocomplete="off"
+                placeholder="Radionica"
+                :disabled="slanjeUTijeku()"
+              />
+            </label>
+            <p class="form-note">Razlog ostaje ovdje. Ugovor prima samo adresu i iznos.</p>
+            <button class="send" type="submit" :disabled="slanjeUTijeku()">Dodijeli</button>
+            <p
+              v-if="novcanik.poruka"
+              class="form-note"
+              :class="{ warn: novcanik.status === 'greska' }"
+              role="status"
+            >
+              {{ novcanik.poruka }}
+              <a
+                v-if="novcanik.hash"
+                :href="`https://sepolia.etherscan.io/tx/${novcanik.hash}`"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ novcanik.hash }}</a>
+            </p>
+          </form>
         </template>
 
         <h2>Povijest dodjela</h2>

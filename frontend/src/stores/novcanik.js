@@ -1,9 +1,11 @@
+import { isAddress } from "ethers";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import {
   dohvatiProvider,
   ocekivaniChainId,
   procitajDodjele,
+  tokenZaPisanje,
   ugovorZaCitanje,
   zaboraviProvider,
 } from "../blockchain";
@@ -15,8 +17,12 @@ export const useNovcanikStore = defineStore("novcanik", () => {
   const jeAdmin = ref(false);
   const greska = ref("");
   const povijest = ref([]);
+  const status = ref("");
+  const hash = ref("");
+  const poruka = ref("");
   const ocekivani = ocekivaniChainId();
   let slusa = false;
+  let generacija = 0;
 
   const kratkaAdresa = computed(() => {
     if (!adresa.value) return "";
@@ -33,6 +39,71 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     saldo.value = null;
     jeAdmin.value = false;
     povijest.value = [];
+  }
+
+  function ocistiStatus() {
+    status.value = "";
+    hash.value = "";
+    poruka.value = "";
+  }
+
+  function tekstGreske(e) {
+    if (e?.code === "ACTION_REJECTED" || e?.code === 4001) {
+      return "Transakcija je odbijena u MetaMasku.";
+    }
+    if (e?.code === "INSUFFICIENT_FUNDS") {
+      return "Nema dovoljno ETH-a za gas.";
+    }
+    if (typeof e?.reason === "string" && e.reason) return e.reason;
+    if (typeof e?.shortMessage === "string" && e.shortMessage) return e.shortMessage;
+    return "Slanje nije uspjelo.";
+  }
+
+  async function dodijeli(primatelj, iznosTekst, razlog) {
+    const moja = ++generacija;
+    // Prethodna transakcija ne smije ostaviti status, hash ni poruku.
+    ocistiStatus();
+    void razlog;
+
+    const tekstIznosa = String(iznosTekst ?? "").trim();
+    // Kriva adresa ili iznos koji nije cijeli broj ostaju u sučelju. Ugovor se ne zove.
+    if (!isAddress(primatelj)) {
+      status.value = "greska";
+      poruka.value = "Adresa nije ispravna.";
+      return;
+    }
+    if (!/^\d+$/.test(tekstIznosa)) {
+      status.value = "greska";
+      poruka.value = "Iznos mora biti cijeli broj.";
+      return;
+    }
+
+    // Signer se uzima tek sada, jer je račun mogao biti zamijenjen.
+    const ugovor = await tokenZaPisanje();
+    if (!ugovor || moja !== generacija) return;
+
+    try {
+      // Ovaj poziv otvara MetaMask. Bez potpisa transakcija ne ide dalje.
+      status.value = "potpis";
+      poruka.value = "Potvrdi u MetaMasku.";
+      const tx = await ugovor.izdajLabCoin(primatelj, BigInt(tekstIznosa));
+      if (moja !== generacija) return;
+      // Hash postoji čim je transakcija poslana, prije ulaska u blok.
+      hash.value = tx.hash;
+      status.value = "cekanje";
+      poruka.value = "Čekam potvrdu.";
+      const potvrda = await tx.wait();
+      if (moja !== generacija) return;
+      // Saldo i povijest čitaju se tek nakon potvrde. Prije nje lanac je još stari.
+      await osvjezi();
+      if (moja !== generacija) return;
+      status.value = "uspjeh";
+      poruka.value = `Potvrđeno u bloku ${potvrda.blockNumber}.`;
+    } catch (e) {
+      if (moja !== generacija) return;
+      status.value = "greska";
+      poruka.value = tekstGreske(e);
+    }
   }
 
   async function osvjezi() {
@@ -138,6 +209,8 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     adresa.value = "";
     chainId.value = null;
     ocistiPodatke();
+    generacija += 1;
+    ocistiStatus();
     greska.value = "";
     zaboraviProvider();
     return true;
@@ -148,10 +221,14 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     slusa = true;
     window.ethereum.on("accountsChanged", (racuni) => {
       adresa.value = racuni?.[0] ?? "";
+      generacija += 1;
+      ocistiStatus();
       osvjezi();
     });
     window.ethereum.on("chainChanged", () => {
       zaboraviProvider();
+      generacija += 1;
+      ocistiStatus();
       osvjezi();
     });
   }
@@ -174,6 +251,9 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     jeAdmin,
     greska,
     povijest,
+    status,
+    hash,
+    poruka,
     ocekivaniChainId: ocekivani,
     kratkaAdresa,
     mrezaIspravna,
@@ -183,5 +263,6 @@ export const useNovcanikStore = defineStore("novcanik", () => {
     odjavi,
     osvjezi,
     pripremi,
+    dodijeli,
   };
 });

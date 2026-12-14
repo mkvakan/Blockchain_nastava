@@ -29,6 +29,13 @@ export function ugovorZaCitanje() {
   return new Contract(podaci.adresa, podaci.abi, trenutni);
 }
 
+export async function tokenZaPisanje() {
+  const trenutni = dohvatiProvider();
+  if (!trenutni) return null;
+  const signer = await trenutni.getSigner();
+  return new Contract(podaci.adresa, podaci.abi, signer);
+}
+
 export async function procitajDodjele() {
   const citanje = new JsonRpcProvider(`${window.location.origin}${CITANJE_RPC}`, 11155111, {
     staticNetwork: true,
