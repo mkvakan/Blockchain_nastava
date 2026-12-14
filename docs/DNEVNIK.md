@@ -241,3 +241,33 @@ Provjera koda sučelja:
 - Zašto čitanje salda ne otvara MetaMask: `balanceOf` je poziv za čitanje preko providera, bez signera i bez `eth_sendTransaction`, pa novčanik ne traži potpis.
 - Zašto čitanje ide od `blokObjave`, a ne od bloka 0: prije objave ugovora događaja nema, a javni čvorovi ograničavaju koliko blokova smije jedan `eth_getLogs`. Od bloka 12242534 do zadnjeg raspon je oko 46000 blokova i ovaj RPC ga je vratio.
 
+## Vježba 8: slanje transakcija
+
+Ugovor nije mijenjan. Obrazac zove `izdajLabCoin(primatelj, kolicina)`, jer ta funkcija piše na lanac i šalje `Transfer`. `dodijeliBodove` je `view`: provjeri ulogu i ne mijenja saldo ni povijest. Razlog iz obrasca ostaje u sučelju. Funkcija ga ne prima, pa ga nema ni u događaju.
+
+Provjera koda prije slanja:
+
+| Stavka | Zapis |
+| --- | --- |
+| Pisanje ide preko ugovora sa signerom, čitanje i dalje preko providera | vrijedi, `tokenZaPisanje` |
+| `tx.hash` se pokaže prije `tx.wait()` | vrijedi, status `cekanje` |
+| Saldo i povijest se čitaju nakon `tx.wait()` | vrijedi |
+| Gumb je ugašen dok je status `potpis` ili `cekanje` | vrijedi |
+| Nema ručnog `gasLimit` ni `gasPrice` | vrijedi |
+| Status, hash i poruka se brišu pri promjeni računa | vrijedi |
+
+- Pet ishoda i što sučelje pokaže za svaki:
+  - Uspjeh. Administrator `0xdcF5076728a1d8515C0b27A87FEba088D346f61C`, primatelj `0x48D43A315EfCc7BE3566bD952A3c4C0cf1056fC0`, iznos 10, razlog Radionica. Sučelje: `Potvrdi u MetaMasku.` → `Čekam potvrdu.` i hash → `Potvrđeno u bloku 12336336.` Povijest dobije novi red, iznos `10000000`, razlog `—`. Saldo administratora ostaje `10000000` jer su tokeni mintani primatelju. Transakcija: https://sepolia.etherscan.io/tx/0x9585c160664880660c3734e68a84c45b9dbdbb083053d0113108d3cb7827b055
+  - Ugovor odbija. Iznos 101, ne 99. Sučelje pokaže `Jedno izdavanje smije biti najvise 100 LBC.` prije prozora za potpis. Iznos 99 na ovom ugovoru prolazi, jer je granica 100.
+  - Korisnik odbija. Ispravni podaci, u MetaMasku Reject. Sučelje pokaže `Transakcija je odbijena u MetaMasku.`
+  - Neispravan unos. Adresa `0x123`. Sučelje pokaže `Adresa nije ispravna.` Ugovor se ne zove.
+  - Nije administrator. Obrazac je sakriven s `v-if="novcanik.jeAdmin"`. Kad se taj uvjet makne i poziv pošalje račun koji nije administrator, sučelje pokaže poruku iz require: `Samo vlasnik ili administrator smije izdati.` Uvjet na obrascu ostaje vraćen.
+- Što je AI napisao krivo: predložak vježbe traži funkciju `(adresa, iznos, razlog)`, poruku `Nisi administrator` i odbijanje iznosa 99. To nije ovaj ugovor. `dodijeliBodove` ne izdaje tokene. U kodu nije ostalo osvježavanje prije `wait()`, ručni gas ni ugovor bez signera. Komentare uz korake u `dodijeli` napisao je AI; na kontrolnoj točki ih treba znati prepričati.
+- Etherscan uspješne dodjele:
+  - From: `0xdcF5076728a1d8515C0b27A87FEba088D346f61C`, račun odabran u MetaMasku.
+  - To na pregledu: `0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3`, nije objava ugovora i nije adresa LabCoina. Transakcija je tip 4 (EIP-7702). MetaMask je račun delegirao, pa je vanjski poziv omot, a `izdajLabCoin` je unutra. Argumenti su adresa primatelja i iznos 10.
+  - Logs: na `0x707877FbE5642D8552B0259bcfDDEF8bd2A11E04` događaj `Transfer` od nulte adrese prema `0x48D43A315EfCc7BE3566bD952A3c4C0cf1056fC0`, iznos `10000000`. Isti tip događaja kao dodjela iz skripte na Vježbi 6. Uz to ide `RedeemedDelegation` na adresi omota, ne na tokenu.
+- Gas dodjele iz sučelja: 367511. Iz skripte (Vježba 6, `0xc8adbcf8b1596df43634fe22fd920ab067cf56eded9c780df8f7f605473a8747`): 243041. Nisu isti. Oba su prvi mint na novu adresu, pa ugovor upisuje novo mjesto. Sučelje je skuplje jer MetaMask uz mint šalje i delegaciju računa. Skripta zove token izravno. Razlog iz obrasca u transakciju ne ulazi, pa ne povećava gas.
+- Zašto pokušaja s iznosom 99 nema na Etherscanu: na ovom ugovoru 99 bi prošao i bio bi na Etherscanu. Pokušaj kojeg nema je iznos 101. `eth_estimateGas` padne na `Jedno izdavanje smije biti najvise 100 LBC.` prije potpisa, transakcija se ne šalje i gas se ne troši.
+- Što bi bilo da je provjera ovlasti samo u sučelju: sakriven obrazac ne zaustavlja poziv. Netko bi `izdajLabCoin` pozvao iz skripte ili izravno na ugovor i izdao tokene bez administratorskog računa. Provjera mora ostati u `require` ugovora.
+
